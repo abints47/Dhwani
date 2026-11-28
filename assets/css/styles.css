@@ -511,7 +511,7 @@ input {
 }
 
 .footer-logo-image {
-  height: 50px;
+  height: 100px;
   width: auto;
   object-fit: contain;
 }
@@ -561,26 +561,6 @@ input {
 
 .footer-col ul li a:hover {
   color: var(--color-accent);
-}
-
-.newsletter-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.newsletter-form input {
-  padding: 0.75rem;
-  background-color: var(--color-card-bg);
-  border: 1px solid var(--color-border);
-  color: var(--color-text);
-  outline: none;
-  border-radius: 2px;
-}
-
-.newsletter-form input:focus {
-  border-color: var(--color-accent);
 }
 
 .footer-bottom {

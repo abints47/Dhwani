@@ -225,18 +225,6 @@ function initFooter() {
 
   const year = document.getElementById('footer-year');
   if (year) year.textContent = new Date().getFullYear();
-
-  const newsletterForm = document.getElementById('newsletter-form');
-  if (newsletterForm) {
-    newsletterForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = newsletterForm.querySelector('input');
-      if (input && input.value) {
-        input.value = '';
-        alert('Thanks for subscribing!');
-      }
-    });
-  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
