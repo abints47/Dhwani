@@ -1,47 +1,57 @@
-# Dhwani - E-commerce Fashion Brand
+# Dhwani
 
-A modern, elegant e-commerce website for the clothing brand **Dhwani**. This project features a responsive design, smooth animations, and a seamless shopping experience.
+A clean, responsive fashion e-commerce website for **Dhwani**, built with plain HTML, CSS, and JavaScript.
+
+## Overview
+
+Dhwani is a static multi-page storefront with a premium dark theme, product browsing, cart management, and account pages. The project runs without any build tools or package dependencies.
 
 ## Features
 
-- **Dynamic User Interface**: Built with React and structured for scalability.
-- **Smooth Animations**: powered by `framer-motion` for a premium feel.
-- **Responsive Design**: Fully optimized for desktop and mobile devices.
-- **Navigation**: Intuitive navigation with a mobile-friendly menu.
-- **Shop & Products**: dedicated sections for browsing new arrivals and categories.
-- **Social Integration**: connected with social platforms including the "Dhwani The Creative Space" YouTube channel.
-
-## Tech Stack
-
-- **Frontend**: React, Vite
-- **Styling**: Vanilla CSS, Framer Motion
-- **Icons**: React Icons (Feather Icons)
-- **Routing**: React Router DOM
-
-## getting Started
-
-1.  **Install Dependencies**:
-    ```bash
-    npm install
-    ```
-
-2.  **Run Development Server**:
-    ```bash
-    npm run dev
-    ```
-
-3.  **Build for Production**:
-    ```bash
-    npm run build
-    ```
+- **Responsive UI** - optimized for desktop and mobile
+- **Multi-page experience** - Home, Shop, About, Cart, Login, and Signup
+- **Category filtering** - browse products by All, Men, Women, and Accessories
+- **Shopping cart** - add, update, remove items with totals persisted in `localStorage`
+- **Reusable shared logic** - common navbar, footer, cart, and product rendering
+- **Lightweight setup** - no Node packages, bundlers, or frameworks
 
 ## Project Structure
 
-- `/src/components`: Reusable UI components (Navbar, Hero, Footer, ProductCard, etc.)
-- `/src/pages`: Main application pages
-- `/src/styles`: CSS stylesheets
-- `/src/assets`: Images and static assets
+```text
+Dhwani/
+├── assets/
+│   ├── css/
+│   │   └── styles.css
+│   ├── images/
+│   │   ├── logo.png
+│   │   └── products/
+│   └── js/
+│       ├── cart-page.js
+│       ├── common.js
+│       ├── data.js
+│       └── shop.js
+├── pages/
+│   ├── about.html
+│   ├── cart.html
+│   ├── login.html
+│   ├── shop.html
+│   └── signup.html
+├── .gitignore
+├── index.html
+└── README.md
+```
 
-## License
+## Getting Started
 
-[MIT](LICENSE)
+1. Clone or download the repository.
+2. Open `index.html` in your browser, or serve the project with any static file server.
+
+Example using VS Code Live Server:
+- Open the project folder.
+- Run **Live Server** on `index.html`.
+
+## Notes
+
+- Cart data is stored in browser `localStorage` under the `cartItems` key.
+- Product catalog data is defined in `assets/js/data.js`.
+- Shared behavior (navbar, cart, footer, product cards) is in `assets/js/common.js`.
