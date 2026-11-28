@@ -28,7 +28,6 @@ Dhwani/
 │   └── js/
 │       ├── cart-page.js
 │       ├── common.js
-│       ├── data.js
 │       └── shop.js
 ├── pages/
 │   ├── about.html
@@ -53,5 +52,5 @@ Example using VS Code Live Server:
 ## Notes
 
 - Cart data is stored in browser `localStorage` under the `cartItems` key.
-- Product catalog data is defined in `assets/js/data.js`.
-- Shared behavior (navbar, cart, footer, product cards) is in `assets/js/common.js`.
+- Product catalog data and shared behavior (navbar, cart, footer, product cards) are in `assets/js/common.js`.
+- Product prices in `assets/js/common.js` are varied dummy values for display only. Replace the product `price` values with real prices when MongoDB is connected. `SAMPLE_PRICE = 999` is only a fallback for products with no valid `price`, used in both product cards and the cart total.

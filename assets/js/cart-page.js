@@ -28,7 +28,7 @@ function renderCart() {
             <img src="${item.image}" alt="${item.name}" class="cart-item-image">
             <div class="item-details">
               <h3>${item.name}</h3>
-              <p class="item-price">$${item.price.toFixed(2)}</p>
+              <p class="item-price">${formatPrice(item.price)}</p>
             </div>
             <div class="quantity-controls">
               <button class="qty-btn qty-decrease" aria-label="Decrease quantity" ${item.quantity <= 1 ? 'disabled' : ''}>−</button>
@@ -45,7 +45,7 @@ function renderCart() {
         <h2>Order Summary</h2>
         <div class="summary-row">
           <span>Subtotal</span>
-          <span>$${total.toFixed(2)}</span>
+          <span>${formatPrice(total)}</span>
         </div>
         <div class="summary-row">
           <span>Shipping</span>
@@ -53,7 +53,7 @@ function renderCart() {
         </div>
         <div class="total-row">
           <span>Total</span>
-          <span>$${total.toFixed(2)}</span>
+          <span>${formatPrice(total)}</span>
         </div>
         <button class="checkout-btn" id="checkout-btn">Proceed to Checkout</button>
       </div>
