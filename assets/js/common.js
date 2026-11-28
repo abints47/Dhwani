@@ -216,6 +216,13 @@ function createProductCard(product) {
 
 /* Footer year */
 function initFooter() {
+  // Auth pages (login/signup) fill the viewport, so they have no footer.
+  if (document.querySelector('.auth-page')) {
+    const footer = document.querySelector('.footer');
+    if (footer) footer.remove();
+    return;
+  }
+
   const year = document.getElementById('footer-year');
   if (year) year.textContent = new Date().getFullYear();
 
