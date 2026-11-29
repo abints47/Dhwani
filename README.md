@@ -52,5 +52,6 @@ Example using VS Code Live Server:
 ## Notes
 
 - Cart data is stored in browser `localStorage` under the `cartItems` key.
-- Product catalog data and shared behavior (navbar, cart, footer, product cards) are in `assets/js/common.js`.
+- Wishlist data is stored in browser `localStorage` under the `wishlistItems` key and is shown on `pages/wishlist.html`.
+- Product catalog data and shared behavior (navbar, cart, wishlist, footer, product cards) are in `assets/js/common.js`.
 - Product prices in `assets/js/common.js` are varied dummy values for display only. Replace the product `price` values with real prices when MongoDB is connected. `SAMPLE_PRICE = 999` is only a fallback for products with no valid `price`, used in both product cards and the cart total.

@@ -129,6 +129,79 @@ const Cart = {
   }
 };
 
+/* Wishlist */
+const Wishlist = {
+  getItems() {
+    try {
+      const data = localStorage.getItem('wishlistItems');
+      const items = data ? JSON.parse(data) : [];
+      return Array.isArray(items) ? items : [];
+    } catch (error) {
+      return [];
+    }
+  },
+
+  save(items) {
+    localStorage.setItem('wishlistItems', JSON.stringify(items));
+  },
+
+  has(productId) {
+    return this.getItems().some((item) => item.id === Number(productId));
+  },
+
+  add(product) {
+    if (this.has(product.id)) return;
+    const items = this.getItems();
+    items.push({ ...product });
+    this.save(items);
+    this.updateUI();
+  },
+
+  remove(productId) {
+    const id = Number(productId);
+    this.save(this.getItems().filter((item) => item.id !== id));
+    this.updateUI();
+  },
+
+  toggle(product) {
+    if (this.has(product.id)) {
+      this.remove(product.id);
+    } else {
+      this.add(product);
+    }
+  },
+
+  clear() {
+    this.save([]);
+    this.updateUI();
+  },
+
+  getCount() {
+    return this.getItems().length;
+  },
+
+  updateButton(button, isSaved) {
+    button.classList.toggle('active', isSaved);
+    button.setAttribute('aria-label', isSaved ? 'Remove from wishlist' : 'Add to wishlist');
+    button.setAttribute('title', isSaved ? 'Remove from wishlist' : 'Add to wishlist');
+    button.setAttribute('aria-pressed', String(isSaved));
+
+    const heart = button.querySelector('svg path');
+    if (heart) heart.setAttribute('fill', isSaved ? 'currentColor' : 'none');
+  },
+
+  updateUI() {
+    const savedIds = new Set(this.getItems().map((item) => item.id));
+    document.querySelectorAll('.wishlist-btn[data-wishlist-id]').forEach((button) => {
+      this.updateButton(button, savedIds.has(Number(button.dataset.wishlistId)));
+    });
+
+    document.querySelectorAll('#wishlist-badge').forEach((badge) => {
+      badge.textContent = savedIds.size;
+    });
+  }
+};
+
 /* Navbar */
 function initNavbar() {
   const navbar = document.querySelector('.navbar');
@@ -175,6 +248,7 @@ function initNavbar() {
   });
 
   Cart.updateBadge();
+  Wishlist.updateUI();
 }
 
 /* Product card */
@@ -189,7 +263,7 @@ function createProductCard(product) {
         <button class="card-action-btn add-cart-btn" aria-label="Add to cart" title="Add to cart">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
         </button>
-        <button class="card-action-btn wishlist-btn" aria-label="Add to wishlist" title="Add to wishlist">
+        <button class="card-action-btn wishlist-btn" data-wishlist-id="${product.id}" aria-label="Add to wishlist" aria-pressed="false" title="Add to wishlist">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
         </button>
       </div>
@@ -211,6 +285,10 @@ function createProductCard(product) {
     }, 1000);
   });
 
+  const wishlistBtn = card.querySelector('.wishlist-btn');
+  Wishlist.updateButton(wishlistBtn, Wishlist.has(product.id));
+  wishlistBtn.addEventListener('click', () => Wishlist.toggle(product));
+
   return card;
 }
 
@@ -230,5 +308,11 @@ function initFooter() {
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initFooter();
+
+  // Keep counts in sync when another tab changes storage.
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'cartItems') Cart.updateBadge();
+    if (event.key === 'wishlistItems') Wishlist.updateUI();
+  });
 });
 
