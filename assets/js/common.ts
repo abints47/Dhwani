@@ -3,7 +3,7 @@
 // Absolute project root, so saved images work from any page (root or /pages/).
 const SITE_ROOT = new URL(ASSET_BASE || './', window.location.href);
 
-function resolveImageUrl(image) {
+function resolveImageUrl(image : any) {
   if (!image) return image;
   try {
     return new URL(image, SITE_ROOT).href;
@@ -12,8 +12,8 @@ function resolveImageUrl(image) {
   }
 }
 
-function normalizeProductForStorage(product) {
-  return { ...product, image: resolveImageUrl(product.image) };
+function normalizeProductForStorage(product : any) {
+  return { product, image: resolveImageUrl(product.image) };
 }
 
 // Fallback only: used when a product has no valid price (e.g. from MongoDB).
@@ -217,25 +217,27 @@ const Wishlist = {
 
   updateUI() {
     const savedIds = new Set(this.getItems().map((item) => item.id));
-    document.querySelectorAll('.wishlist-btn[data-wishlist-id]').forEach((button) => {
+    document.querySelectorAll<HTMLElement>('.wishlist-btn[data-wishlist-id]').forEach((button) => {
       this.updateButton(button, savedIds.has(Number(button.dataset.wishlistId)));
     });
 
     document.querySelectorAll('#wishlist-badge').forEach((badge) => {
-      badge.textContent = savedIds.size;
+      badge.textContent = savedIds.size.toString();
     });
   }
 };
 
 /* Navbar */
 function initNavbar() {
-  const navbar = document.querySelector('.navbar');
+  const navbar = document.querySelector<HTMLElement>('.navbar');
   const menuBtn = document.getElementById('mobile-menu-btn');
   const navLinks = document.querySelector('.nav-links');
   const menuIcon = document.getElementById('menu-icon');
   const closeIcon = document.getElementById('close-icon');
 
   function onScroll() {
+    if (!navbar) return;
+    
     if (window.scrollY > 50) {
       navbar.classList.add('scrolled');
     } else {
@@ -266,7 +268,7 @@ function initNavbar() {
 
   // Active link
   const current = window.location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-links a[data-page]').forEach((link) => {
+  document.querySelectorAll<HTMLElement>('.nav-links a[data-page]').forEach((link) => {
     if (link.dataset.page === current) {
       link.classList.add('active');
     }
@@ -299,20 +301,24 @@ function createProductCard(product) {
     </div>
   `;
 
-  card.querySelector('.add-cart-btn').addEventListener('click', () => {
-    Cart.add(product);
-    const btn = card.querySelector('.add-cart-btn');
-    btn.classList.add('added');
-    btn.setAttribute('aria-label', 'Added to cart');
-    setTimeout(() => {
-      btn.classList.remove('added');
-      btn.setAttribute('aria-label', 'Add to cart');
-    }, 1000);
-  });
+const addCartBtn = card.querySelector<HTMLButtonElement>('.add-cart-btn');
+  if (addCartBtn) {
+    addCartBtn.addEventListener('click', () => {
+      Cart.add(product);
+      addCartBtn.classList.add('added');
+      addCartBtn.setAttribute('aria-label', 'Added to cart');
+      setTimeout(() => {
+        addCartBtn.classList.remove('added');
+        addCartBtn.setAttribute('aria-label', 'Add to cart');
+      }, 1000);
+    });
+  }
 
-  const wishlistBtn = card.querySelector('.wishlist-btn');
-  Wishlist.updateButton(wishlistBtn, Wishlist.has(product.id));
-  wishlistBtn.addEventListener('click', () => Wishlist.toggle(product));
+  const wishlistBtn = card.querySelector<HTMLButtonElement>('.wishlist-btn');
+  if (wishlistBtn) {
+    Wishlist.updateButton(wishlistBtn, Wishlist.has(product.id));
+    wishlistBtn.addEventListener('click', () => Wishlist.toggle(product));
+  }
 
   return card;
 }
@@ -327,7 +333,7 @@ function initFooter() {
   }
 
   const year = document.getElementById('footer-year');
-  if (year) year.textContent = new Date().getFullYear();
+  if (year) year.textContent = new Date().getFullYear().toString();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -1,9 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
 function renderCart() {
-  const root = document.getElementById('cart-root');
-  const items = Cart.getItems();
-
-  if (items.length === 0) {
-    root.innerHTML = `
+    const root = document.getElementById('cart-root');
+    if (!root)
+        return;
+    const items = Cart.getItems();
+    if (items.length === 0) {
+        root.innerHTML = `
       <div class="empty-cart">
         <h2>Your cart is empty</h2>
         <p>Looks like you haven't added anything to your cart yet.</p>
@@ -11,13 +14,11 @@ function renderCart() {
         <a href="shop.html" class="shop-now-btn">Start Shopping</a>
       </div>
     `;
-    return;
-  }
-
-  const total = Cart.getTotal();
-  const itemCount = items.length;
-
-  root.innerHTML = `
+        return;
+    }
+    const total = Cart.getTotal();
+    const itemCount = items.length;
+    root.innerHTML = `
     <div class="cart-header">
       <h1>Shopping Cart (${itemCount} ${itemCount === 1 ? 'item' : 'items'})</h1>
     </div>
@@ -59,29 +60,26 @@ function renderCart() {
       </div>
     </div>
   `;
-
-  root.querySelectorAll('.cart-item').forEach((el) => {
-    const id = Number(el.dataset.id);
-    el.querySelector('.qty-decrease').addEventListener('click', () => {
-      Cart.updateQuantity(id, -1);
-      renderCart();
+    root.querySelectorAll('.cart-item').forEach((el) => {
+        const id = Number(el.dataset.id);
+        el.querySelector('.qty-decrease')?.addEventListener('click', () => {
+            Cart.updateQuantity(id, -1);
+            renderCart();
+        });
+        el.querySelector('.qty-increase')?.addEventListener('click', () => {
+            Cart.updateQuantity(id, 1);
+            renderCart();
+        });
+        el.querySelector('.remove-btn')?.addEventListener('click', () => {
+            Cart.remove(id);
+            renderCart();
+        });
     });
-    el.querySelector('.qty-increase').addEventListener('click', () => {
-      Cart.updateQuantity(id, 1);
-      renderCart();
-    });
-    el.querySelector('.remove-btn').addEventListener('click', () => {
-      Cart.remove(id);
-      renderCart();
-    });
-  });
-
-  const checkoutBtn = document.getElementById('checkout-btn');
-  if (checkoutBtn) {
-    checkoutBtn.addEventListener('click', () => {
-      alert('Checkout functionality coming soon!');
-    });
-  }
+    const checkoutBtn = document.getElementById('checkout-btn');
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', () => {
+            alert('Checkout functionality coming soon!');
+        });
+    }
 }
-
 document.addEventListener('DOMContentLoaded', renderCart);

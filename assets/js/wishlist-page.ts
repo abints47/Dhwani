@@ -1,5 +1,19 @@
-function renderWishlist() {
+interface Product {
+  id: string | number;
+  [key: string]: any;
+}
+
+declare const Wishlist: {
+  getItems(): Product[];
+  clear(): void;
+};
+
+declare function createProductCard(product: Product): HTMLElement;
+
+function renderWishlist(): void {
   const root = document.getElementById('wishlist-root');
+  if (!root) return;
+
   const items = Wishlist.getItems();
 
   if (items.length === 0) {
@@ -26,9 +40,12 @@ function renderWishlist() {
   `;
 
   const grid = document.getElementById('wishlist-grid');
-  items.forEach((product) => grid.appendChild(createProductCard(product)));
+  if (grid) {
+    items.forEach((product) => grid.appendChild(createProductCard(product)));
+  }
 
-  document.getElementById('clear-wishlist').addEventListener('click', () => {
+  const clearBtn = document.getElementById('clear-wishlist');
+  clearBtn?.addEventListener('click', () => {
     Wishlist.clear();
     renderWishlist();
   });
@@ -38,7 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
   renderWishlist();
 
   const root = document.getElementById('wishlist-root');
-  root.addEventListener('click', (event) => {
-    if (event.target.closest('.wishlist-btn')) renderWishlist();
+  root?.addEventListener('click', (event: MouseEvent) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('.wishlist-btn')) {
+      renderWishlist();
+    }
   });
 });

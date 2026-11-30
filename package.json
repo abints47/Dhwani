@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "typescript": "^7.0.2"
+  },
+  "name": "dhwani",
+  "version": "1.0.0",
+  "description": "A clean, responsive fashion e-commerce website for **Dhwani**, built with plain HTML, CSS, and JavaScript.",
+  "main": "index.js",
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "tsc": "^2.0.4"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abints47/Dhwani.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/abints47/Dhwani/issues"
+  },
+  "homepage": "https://github.com/abints47/Dhwani#readme"
+}
