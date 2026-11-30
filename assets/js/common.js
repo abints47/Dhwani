@@ -1,5 +1,20 @@
 ﻿const ASSET_BASE = window.location.pathname.replace(/\\/g, '/').includes('/pages/') ? '../' : '';
 
+// Absolute project root, so saved images work from any page (root or /pages/).
+const SITE_ROOT = new URL(ASSET_BASE || './', window.location.href);
+
+function resolveImageUrl(image) {
+  if (!image) return image;
+  try {
+    return new URL(image, SITE_ROOT).href;
+  } catch (error) {
+    return image;
+  }
+}
+
+function normalizeProductForStorage(product) {
+  return { ...product, image: resolveImageUrl(product.image) };
+}
 
 // Fallback only: used when a product has no valid price (e.g. from MongoDB).
 const SAMPLE_PRICE = 999;
@@ -70,7 +85,15 @@ function formatPrice(amount) {
 const Cart = {
   getItems() {
     const data = localStorage.getItem('cartItems');
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      const items = JSON.parse(data);
+      return Array.isArray(items)
+        ? items.map((item) => ({ ...item, image: resolveImageUrl(item.image) }))
+        : [];
+    } catch (error) {
+      return [];
+    }
   },
 
   save(items) {
@@ -83,7 +106,7 @@ const Cart = {
     if (existing) {
       existing.quantity += 1;
     } else {
-      items.push({ ...product, quantity: 1 });
+      items.push({ ...normalizeProductForStorage(product), quantity: 1 });
     }
     this.save(items);
     this.updateBadge();
@@ -135,7 +158,9 @@ const Wishlist = {
     try {
       const data = localStorage.getItem('wishlistItems');
       const items = data ? JSON.parse(data) : [];
-      return Array.isArray(items) ? items : [];
+      return Array.isArray(items)
+        ? items.map((item) => ({ ...item, image: resolveImageUrl(item.image) }))
+        : [];
     } catch (error) {
       return [];
     }
@@ -152,7 +177,7 @@ const Wishlist = {
   add(product) {
     if (this.has(product.id)) return;
     const items = this.getItems();
-    items.push({ ...product });
+    items.push(normalizeProductForStorage(product));
     this.save(items);
     this.updateUI();
   },

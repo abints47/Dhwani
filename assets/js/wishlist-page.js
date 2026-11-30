@@ -37,7 +37,6 @@ function renderWishlist() {
 document.addEventListener('DOMContentLoaded', () => {
   renderWishlist();
 
-  // A saved heart on this page removes the product when clicked.
   const root = document.getElementById('wishlist-root');
   root.addEventListener('click', (event) => {
     if (event.target.closest('.wishlist-btn')) renderWishlist();
