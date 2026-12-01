@@ -1,5 +1,4 @@
 "use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
 function renderWishlist() {
     const root = document.getElementById('wishlist-root');
     if (!root)

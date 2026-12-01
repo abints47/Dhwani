@@ -1,17 +1,22 @@
 "use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
 document.addEventListener('DOMContentLoaded', () => {
-    const grid = document.getElementById('shop-grid'); // adjust ID if yours differs
+    // Must match the id used in pages/shop.html
+    const grid = document.getElementById('shop-products');
     if (!grid)
         return;
-    const filterButtons = document.querySelectorAll('.filter-btn'); // adjust selector if needed
-    const allowed = ['all', 'rings', 'necklaces', 'earrings', 'bracelets']; // keep your existing array
+    // If the shared data file failed to load, show a message instead of a blank page.
+    if (typeof PRODUCTS === 'undefined') {
+        grid.innerHTML =
+            '<p class="empty-cart">Products could not be loaded. Please refresh the page.</p>';
+        return;
+    }
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    // These match the filter buttons and product categories used on the site.
+    const allowed = ['all', 'men', 'women', 'accessories'];
     const params = new URLSearchParams(window.location.search);
     const cat = params.get('cat');
     let activeCategory = cat && allowed.includes(cat) ? cat : 'all';
     function renderProducts() {
-        if (!grid)
-            return;
         const list = activeCategory === 'all'
             ? PRODUCTS
             : PRODUCTS.filter((p) => p.category === activeCategory);

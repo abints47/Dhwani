@@ -1,5 +1,4 @@
 "use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
 function renderCart() {
     const root = document.getElementById('cart-root');
     if (!root)

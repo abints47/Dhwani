@@ -68,6 +68,10 @@ const FEATURED_PRODUCTS = [
   { id: 4, name: 'Essential Noir Tee', price: 1299, image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1887&auto=format&fit=crop' }
 ];
 
+
+
+
+
 // MongoDB documents that have no price yet fall back to the sample price.
 function normalizePrice(value) {
   const price = Number(value);
@@ -280,6 +284,8 @@ function initNavbar() {
 
 /* Product card */
 function createProductCard(product) {
+  console.log("loaded");
+  
   const card = document.createElement('div');
   card.className = 'product-card';
 
@@ -322,6 +328,27 @@ const addCartBtn = card.querySelector<HTMLButtonElement>('.add-cart-btn');
 
   return card;
 }
+
+
+
+const initRun=()=>{
+
+  console.log("init run loaded");
+  
+try {
+
+  PRODUCTS.forEach((product) => {
+    createProductCard(product); // Preload product cards for wishlist buttons
+  })
+} catch (error) {
+  console.log(error);
+  
+}
+
+}
+
+initRun();
+
 
 /* Footer year */
 function initFooter() {

@@ -1,5 +1,4 @@
 "use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
 const ASSET_BASE = window.location.pathname.replace(/\\/g, '/').includes('/pages/') ? '../' : '';
 // Absolute project root, so saved images work from any page (root or /pages/).
 const SITE_ROOT = new URL(ASSET_BASE || './', window.location.href);
@@ -255,6 +254,7 @@ function initNavbar() {
 }
 /* Product card */
 function createProductCard(product) {
+    console.log("loaded");
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
@@ -293,6 +293,18 @@ function createProductCard(product) {
     }
     return card;
 }
+const initRun = () => {
+    console.log("init run loaded");
+    try {
+        PRODUCTS.forEach((product) => {
+            createProductCard(product); // Preload product cards for wishlist buttons
+        });
+    }
+    catch (error) {
+        console.log(error);
+    }
+};
+initRun();
 /* Footer year */
 function initFooter() {
     // Auth pages (login/signup) fill the viewport, so they have no footer.
