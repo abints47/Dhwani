@@ -1,6 +1,11 @@
 # Dependencies
 node_modules/
 
+# Environment & Build
+.env
+.env.local
+dist-server/
+
 # OS / Editor
 .DS_Store
 Thumbs.db

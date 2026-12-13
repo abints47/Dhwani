@@ -47,12 +47,20 @@
   <main class="shop-page container section-padding">
     <div class="shop-header">
       <h1>Shop Collection</h1>
-      <div class="category-filters" id="category-filters">
-        <button class="filter-btn active" data-category="all">All</button>
-        <button class="filter-btn" data-category="men">Men</button>
-        <button class="filter-btn" data-category="women">Women</button>
-        <button class="filter-btn" data-category="accessories">Accessories</button>
+      <div class="shop-toolbar">
+        <div class="category-filters" id="category-filters">
+          <button class="filter-btn active" data-category="all">All</button>
+          <button class="filter-btn" data-category="men">Men</button>
+          <button class="filter-btn" data-category="women">Women</button>
+          <button class="filter-btn" data-category="accessories">Accessories</button>
+        </div>
+        <select id="shop-sort" class="shop-sort-select" aria-label="Sort products">
+          <option value="">Sort: Featured</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
       </div>
+      <div class="shop-search-status" id="shop-search-status" style="display:none"></div>
     </div>
     <div class="products-grid" id="shop-products"></div>
   </main>

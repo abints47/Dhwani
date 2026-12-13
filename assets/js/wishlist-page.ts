@@ -1,14 +1,9 @@
-interface Product {
-  id: string | number;
-  [key: string]: any;
-}
-
+declare const dhwaniReady: Promise<void>;
 declare const Wishlist: {
-  getItems(): Product[];
-  clear(): void;
+  getItems(): any[];
+  clear(): Promise<void>;
 };
-
-declare function createProductCard(product: Product): HTMLElement;
+declare function createProductCard(product: any): HTMLElement;
 
 function renderWishlist(): void {
   const root = document.getElementById('wishlist-root');
@@ -45,20 +40,17 @@ function renderWishlist(): void {
   }
 
   const clearBtn = document.getElementById('clear-wishlist');
-  clearBtn?.addEventListener('click', () => {
-    Wishlist.clear();
+  clearBtn?.addEventListener('click', async () => {
+    await Wishlist.clear();
     renderWishlist();
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  await dhwaniReady;
   renderWishlist();
 
-  const root = document.getElementById('wishlist-root');
-  root?.addEventListener('click', (event: MouseEvent) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('.wishlist-btn')) {
-      renderWishlist();
-    }
+  window.addEventListener('dhwani:wishlist-updated', () => {
+    renderWishlist();
   });
 });

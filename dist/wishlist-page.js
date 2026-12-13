@@ -30,18 +30,15 @@ function renderWishlist() {
         items.forEach((product) => grid.appendChild(createProductCard(product)));
     }
     const clearBtn = document.getElementById('clear-wishlist');
-    clearBtn?.addEventListener('click', () => {
-        Wishlist.clear();
+    clearBtn?.addEventListener('click', async () => {
+        await Wishlist.clear();
         renderWishlist();
     });
 }
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    await dhwaniReady;
     renderWishlist();
-    const root = document.getElementById('wishlist-root');
-    root?.addEventListener('click', (event) => {
-        const target = event.target;
-        if (target?.closest('.wishlist-btn')) {
-            renderWishlist();
-        }
+    window.addEventListener('dhwani:wishlist-updated', () => {
+        renderWishlist();
     });
 });

@@ -1,37 +1,42 @@
 ﻿const ASSET_BASE = window.location.pathname.replace(/\\/g, '/').includes('/pages/') ? '../' : '';
-
-// Absolute project root, so saved images work from any page (root or /pages/).
 const SITE_ROOT = new URL(ASSET_BASE || './', window.location.href);
 
-function resolveImageUrl(image : any) {
+function resolveImageUrl(image: string): string {
   if (!image) return image;
+  if (image.startsWith('http://') || image.startsWith('https://') || image.startsWith('/')) {
+    return image;
+  }
   try {
     return new URL(image, SITE_ROOT).href;
-  } catch (error) {
+  } catch {
     return image;
   }
 }
 
-function normalizeProductForStorage(product : any) {
-  return { product, image: resolveImageUrl(product.image) };
+function normalizeProductForStorage(product: any): any {
+  return { ...product, image: resolveImageUrl(product.image) };
 }
 
-// Fallback only: used when a product has no valid price (e.g. from MongoDB).
+function escapeHtml(text: unknown): string {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const SAMPLE_PRICE = 999;
 
-const PRODUCTS = [
-  // Men's Collection
-  { id: 1, name: 'Midnight Velvet Blazer', price: 4999, category: 'men', image: ASSET_BASE + 'assets/images/products/1.jpg' },
-  { id: 2, name: 'Urban Street Jacket', price: 3499, category: 'men', image: ASSET_BASE + 'assets/images/products/2.jpg' },
-  { id: 4, name: 'Essential Noir Tee', price: 1299, category: 'men', image: ASSET_BASE + 'assets/images/products/4.jpg' },
+// Fallback catalog if loaded statically without backend server
+const PRODUCTS: any[] = [
+  { id: 1, name: 'Midnight Velvet Blazer', price: 4999, category: 'men', image: ASSET_BASE + 'assets/images/products/1.jpg', description: 'Tailored evening blazer crafted in plush midnight velvet with satin peak lapels.', featured: true },
+  { id: 2, name: 'Urban Street Jacket', price: 3499, category: 'men', image: ASSET_BASE + 'assets/images/products/2.jpg', description: 'Structured cotton-twill utility jacket designed for crisp layering and everyday wear.', featured: true },
+  { id: 4, name: 'Essential Noir Tee', price: 1299, category: 'men', image: ASSET_BASE + 'assets/images/products/4.jpg', description: 'Heavyweight 240 GSM combed cotton crew-neck tee with a clean relaxed drape.', featured: true },
   { id: 8, name: 'Slim Fit Chinos', price: 2499, category: 'men', image: ASSET_BASE + 'assets/images/products/8.jpg' },
-
-  // Accessories
   { id: 5, name: 'Classic Silk Scarf', price: 1499, category: 'accessories', image: ASSET_BASE + 'assets/images/products/5.jpg' },
   { id: 6, name: 'Leather Crossbody', price: 3999, category: 'accessories', image: ASSET_BASE + 'assets/images/products/6.jpg' },
-
-  // Women's Collection
-  { id: 3, name: 'Golden Hour Dress', price: 4599, category: 'women', image: ASSET_BASE + 'assets/images/products/3.jpg' },
+  { id: 3, name: 'Golden Hour Dress', price: 4599, category: 'women', image: ASSET_BASE + 'assets/images/products/3.jpg', description: 'Fluid midi silhouette in warm satin finish designed to move effortlessly from day to dusk.', featured: true },
   { id: 7, name: 'Summer Breeze Top', price: 1799, category: 'women', image: ASSET_BASE + 'assets/images/products/7.jpg' },
   { id: 9, name: 'Boho Chic Maxi', price: 3899, category: 'women', image: ASSET_BASE + 'assets/images/products/9.jpg' },
   { id: 10, name: 'Everyday Denim Jacket', price: 3299, category: 'women', image: ASSET_BASE + 'assets/images/products/10.jpg' },
@@ -61,155 +66,443 @@ const PRODUCTS = [
   { id: 34, name: 'Off-Shoulder Top', price: 1699, category: 'women', image: ASSET_BASE + 'assets/images/products/34.jpg' }
 ];
 
-const FEATURED_PRODUCTS = [
-  { id: 1, name: 'Midnight Velvet Blazer', price: 4999, image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=1936&auto=format&fit=crop' },
-  { id: 2, name: 'Urban Street Jacket', price: 3499, image: ASSET_BASE + 'assets/images/products/2.jpg' },
-  { id: 3, name: 'Golden Hour Dress', price: 4599, image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=1983&auto=format&fit=crop' },
-  { id: 4, name: 'Essential Noir Tee', price: 1299, image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=1887&auto=format&fit=crop' }
-];
+const FEATURED_PRODUCTS = PRODUCTS.filter((p) => p.featured);
 
-
-
-
-
-// MongoDB documents that have no price yet fall back to the sample price.
-function normalizePrice(value) {
+function normalizePrice(value: unknown): number {
   const price = Number(value);
   return Number.isFinite(price) && price >= 0 ? price : SAMPLE_PRICE;
 }
 
-function formatPrice(amount) {
-  return '₹' + normalizePrice(amount).toLocaleString('en-IN', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2
+function formatPrice(amount: unknown): string {
+  return (
+    '₹' +
+    normalizePrice(amount).toLocaleString('en-IN', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    })
+  );
+}
+
+function pageUrl(pagePath: string): string {
+  return ASSET_BASE ? ASSET_BASE + pagePath : pagePath;
+}
+
+function showToast(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
+  let container = document.getElementById('dhwani-toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'dhwani-toast-container';
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = `dhwani-toast dhwani-toast-${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => toast.classList.add('visible'));
+  setTimeout(() => {
+    toast.classList.remove('visible');
+    setTimeout(() => toast.remove(), 250);
+  }, 3200);
+}
+
+async function apiFetch(path: string, options: RequestInit = {}): Promise<any> {
+  const headers: Record<string, string> = {
+    ...(options.headers as Record<string, string> | undefined)
+  };
+  if (options.body && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const res = await fetch(path, {
+    credentials: 'include',
+    ...options,
+    headers
   });
+
+  let data: any = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok) {
+    const err = new Error(data?.error || `Request failed (${res.status})`) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+
+  return data;
+}
+
+/* Auth */
+const Auth = {
+  user: null as { id: string; name: string; email: string } | null,
+  _checked: false,
+  _promise: null as Promise<any> | null,
+
+  isLoggedIn(): boolean {
+    return Boolean(this.user);
+  },
+
+  async ensureChecked(): Promise<any> {
+    if (this._checked) return this.user;
+    if (this._promise) return this._promise;
+
+    this._promise = (async () => {
+      try {
+        const data = await apiFetch('/api/auth/me');
+        this.user = data.user || null;
+      } catch {
+        this.user = null;
+      } finally {
+        this._checked = true;
+        this.updateNavbarUI();
+      }
+      return this.user;
+    })();
+
+    return this._promise;
+  },
+
+  setUser(user: { id: string; name: string; email: string } | null): void {
+    this.user = user;
+    this._checked = true;
+    this.updateNavbarUI();
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore network error on logout
+    }
+    this.user = null;
+    Cart._serverItems = null;
+    Wishlist._serverItems = null;
+    this.updateNavbarUI();
+    Cart.updateBadge();
+    Wishlist.updateUI();
+    showToast('Signed out successfully.', 'info');
+  },
+
+  updateNavbarUI(): void {
+    const desktopLoginLink = document.querySelector<HTMLAnchorElement>('.nav-actions a.desktop-only');
+    const mobileActions = document.querySelector<HTMLElement>('.mobile-actions');
+
+    if (this.user) {
+      const firstName = this.user.name.split(' ')[0] || 'Account';
+      if (desktopLoginLink) {
+        desktopLoginLink.href = pageUrl('pages/orders.html');
+        desktopLoginLink.setAttribute('aria-label', `Account (${firstName})`);
+        desktopLoginLink.setAttribute('title', `Signed in as ${this.user.name} — View Orders`);
+        desktopLoginLink.classList.add('auth-active');
+      }
+      if (mobileActions) {
+        mobileActions.innerHTML = `<a href="${pageUrl('pages/orders.html')}">Orders (${escapeHtml(firstName)})</a>`;
+      }
+    } else {
+      if (desktopLoginLink) {
+        desktopLoginLink.href = pageUrl('pages/login.html');
+        desktopLoginLink.setAttribute('aria-label', 'Login');
+        desktopLoginLink.removeAttribute('title');
+        desktopLoginLink.classList.remove('auth-active');
+      }
+      if (mobileActions) {
+        mobileActions.innerHTML = `<a href="${pageUrl('pages/login.html')}">Login</a>`;
+      }
+    }
+  }
+};
+
+function getDefaultProductSize(product: any): string {
+  if (Array.isArray(product?.sizes) && product.sizes.length > 0) {
+    const inStock = product.sizes.find((s: any) => s.stock > 0);
+    return (inStock || product.sizes[0]).size;
+  }
+  return product?.category === 'accessories' ? 'One Size' : 'M';
 }
 
 /* Cart */
 const Cart = {
-  getItems() {
+  _serverItems: null as any[] | null,
+
+  getLocalItems(): any[] {
     const data = localStorage.getItem('cartItems');
     if (!data) return [];
     try {
       const items = JSON.parse(data);
       return Array.isArray(items)
-        ? items.map((item) => ({ ...item, image: resolveImageUrl(item.image) }))
+        ? items.map((item) => ({
+            ...item,
+            size: item.size || (item.category === 'accessories' ? 'One Size' : 'M'),
+            image: resolveImageUrl(item.image)
+          }))
         : [];
-    } catch (error) {
+    } catch {
       return [];
     }
   },
 
-  save(items) {
+  saveLocal(items: any[]): void {
     localStorage.setItem('cartItems', JSON.stringify(items));
   },
 
-  add(product) {
-    const items = this.getItems();
-    const existing = items.find((item) => item.id === product.id);
-    if (existing) {
-      existing.quantity += 1;
-    } else {
-      items.push({ ...normalizeProductForStorage(product), quantity: 1 });
+  async syncFromServer(): Promise<any[]> {
+    if (!Auth.isLoggedIn()) return this.getLocalItems();
+    const data = await apiFetch('/api/cart');
+    this._serverItems = (data.items || []).map((item: any) => ({
+      ...item,
+      image: resolveImageUrl(item.image)
+    }));
+    this.updateBadge();
+    return this._serverItems!;
+  },
+
+  getItems(): any[] {
+    if (Auth.isLoggedIn() && this._serverItems !== null) {
+      return this._serverItems;
     }
-    this.save(items);
-    this.updateBadge();
+    return this.getLocalItems();
   },
 
-  remove(productId) {
-    const items = this.getItems().filter((item) => item.id !== productId);
-    this.save(items);
+  async add(product: any, size?: string, quantity = 1): Promise<void> {
+    const chosenSize = size || getDefaultProductSize(product);
+
+    if (Auth.isLoggedIn()) {
+      try {
+        const data = await apiFetch('/api/cart', {
+          method: 'POST',
+          body: JSON.stringify({
+            productId: product._id || product.id,
+            size: chosenSize,
+            quantity
+          })
+        });
+        this._serverItems = (data.items || []).map((item: any) => ({
+          ...item,
+          image: resolveImageUrl(item.image)
+        }));
+        this.updateBadge();
+        showToast(`Added ${product.name} (${chosenSize}) to cart`, 'success');
+        window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
+        return;
+      } catch (err: any) {
+        showToast(err.message || 'Could not add item to cart', 'error');
+        return;
+      }
+    }
+
+    const items = this.getLocalItems();
+    const existing = items.find((item) => item.id === product.id && item.size === chosenSize);
+    if (existing) {
+      existing.quantity += quantity;
+    } else {
+      items.push({
+        ...normalizeProductForStorage(product),
+        size: chosenSize,
+        quantity
+      });
+    }
+    this.saveLocal(items);
     this.updateBadge();
+    showToast(`Added ${product.name} (${chosenSize}) to cart`, 'success');
+    window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
   },
 
-  updateQuantity(productId, amount) {
-    const items = this.getItems().map((item) => {
-      if (item.id === productId) {
-        const newQuantity = Math.max(1, item.quantity + amount);
-        return { ...item, quantity: newQuantity };
+  async remove(productId: number | string, size?: string): Promise<void> {
+    if (Auth.isLoggedIn()) {
+      const qs = size ? `?size=${encodeURIComponent(size)}` : '';
+      const data = await apiFetch(`/api/cart/${encodeURIComponent(String(productId))}${qs}`, {
+        method: 'DELETE'
+      });
+      this._serverItems = (data.items || []).map((item: any) => ({
+        ...item,
+        image: resolveImageUrl(item.image)
+      }));
+      this.updateBadge();
+      window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
+      return;
+    }
+
+    const items = this.getLocalItems().filter((item) => {
+      if (String(item.id) !== String(productId)) return true;
+      return size ? item.size !== size : false;
+    });
+    this.saveLocal(items);
+    this.updateBadge();
+    window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
+  },
+
+  async updateQuantity(productId: number | string, deltaOrSize: number | string, maybeDelta?: number): Promise<void> {
+    const size = typeof deltaOrSize === 'string' ? deltaOrSize : '';
+    const amount = typeof deltaOrSize === 'number' ? deltaOrSize : (maybeDelta ?? 0);
+
+    if (Auth.isLoggedIn()) {
+      const target = this.getItems().find(
+        (item) => String(item.id) === String(productId) && (!size || item.size === size)
+      );
+      if (!target) return;
+      const newQuantity = Math.max(1, target.quantity + amount);
+      try {
+        const data = await apiFetch('/api/cart/item', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            productId: target.productId || target.id,
+            size: target.size,
+            quantity: newQuantity
+          })
+        });
+        this._serverItems = (data.items || []).map((item: any) => ({
+          ...item,
+          image: resolveImageUrl(item.image)
+        }));
+        this.updateBadge();
+        window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
+      } catch (err: any) {
+        showToast(err.message || 'Unable to update quantity', 'error');
+      }
+      return;
+    }
+
+    const items = this.getLocalItems().map((item) => {
+      if (String(item.id) === String(productId) && (!size || item.size === size)) {
+        return { ...item, quantity: Math.max(1, item.quantity + amount) };
       }
       return item;
     });
-    this.save(items);
+    this.saveLocal(items);
     this.updateBadge();
+    window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
   },
 
-  clear() {
-    this.save([]);
+  async clear(): Promise<void> {
+    if (Auth.isLoggedIn()) {
+      await apiFetch('/api/cart', { method: 'DELETE' });
+      this._serverItems = [];
+      this.updateBadge();
+      window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
+      return;
+    }
+    this.saveLocal([]);
     this.updateBadge();
+    window.dispatchEvent(new CustomEvent('dhwani:cart-updated'));
   },
 
-  getTotal() {
+  getTotal(): number {
     return this.getItems().reduce(
       (total, item) => total + normalizePrice(item.price) * item.quantity,
       0
     );
   },
 
-  getCount() {
+  getCount(): number {
     return this.getItems().reduce((count, item) => count + item.quantity, 0);
   },
 
-  updateBadge() {
-    const badge = document.getElementById('cart-badge');
-    if (badge) badge.textContent = this.getCount();
+  updateBadge(): void {
+    const count = String(this.getCount());
+    document.querySelectorAll('#cart-badge').forEach((badge) => {
+      badge.textContent = count;
+    });
   }
 };
 
 /* Wishlist */
 const Wishlist = {
-  getItems() {
+  _serverItems: null as any[] | null,
+
+  getLocalItems(): any[] {
     try {
       const data = localStorage.getItem('wishlistItems');
       const items = data ? JSON.parse(data) : [];
       return Array.isArray(items)
         ? items.map((item) => ({ ...item, image: resolveImageUrl(item.image) }))
         : [];
-    } catch (error) {
+    } catch {
       return [];
     }
   },
 
-  save(items) {
+  saveLocal(items: any[]): void {
     localStorage.setItem('wishlistItems', JSON.stringify(items));
   },
 
-  has(productId) {
-    return this.getItems().some((item) => item.id === Number(productId));
-  },
-
-  add(product) {
-    if (this.has(product.id)) return;
-    const items = this.getItems();
-    items.push(normalizeProductForStorage(product));
-    this.save(items);
+  async syncFromServer(): Promise<any[]> {
+    if (!Auth.isLoggedIn()) return this.getLocalItems();
+    const data = await apiFetch('/api/wishlist');
+    this._serverItems = (data.items || []).map((item: any) => ({
+      ...item,
+      image: resolveImageUrl(item.image)
+    }));
     this.updateUI();
+    return this._serverItems!;
   },
 
-  remove(productId) {
-    const id = Number(productId);
-    this.save(this.getItems().filter((item) => item.id !== id));
-    this.updateUI();
-  },
-
-  toggle(product) {
-    if (this.has(product.id)) {
-      this.remove(product.id);
-    } else {
-      this.add(product);
+  getItems(): any[] {
+    if (Auth.isLoggedIn() && this._serverItems !== null) {
+      return this._serverItems;
     }
+    return this.getLocalItems();
   },
 
-  clear() {
-    this.save([]);
+  has(productId: number | string): boolean {
+    return this.getItems().some((item) => Number(item.id) === Number(productId));
+  },
+
+  async toggle(product: any): Promise<void> {
+    if (Auth.isLoggedIn()) {
+      try {
+        const data = await apiFetch('/api/wishlist/toggle', {
+          method: 'POST',
+          body: JSON.stringify({ productId: product._id || product.id })
+        });
+        this._serverItems = (data.items || []).map((item: any) => ({
+          ...item,
+          image: resolveImageUrl(item.image)
+        }));
+        this.updateUI();
+        showToast(
+          data.saved ? `Saved ${product.name} to wishlist` : `Removed ${product.name} from wishlist`,
+          'info'
+        );
+        window.dispatchEvent(new CustomEvent('dhwani:wishlist-updated'));
+      } catch (err: any) {
+        showToast(err.message || 'Unable to update wishlist', 'error');
+      }
+      return;
+    }
+
+    if (this.has(product.id)) {
+      this.saveLocal(this.getLocalItems().filter((item) => Number(item.id) !== Number(product.id)));
+      showToast(`Removed ${product.name} from wishlist`, 'info');
+    } else {
+      const items = this.getLocalItems();
+      items.push(normalizeProductForStorage(product));
+      this.saveLocal(items);
+      showToast(`Saved ${product.name} to wishlist`, 'info');
+    }
     this.updateUI();
+    window.dispatchEvent(new CustomEvent('dhwani:wishlist-updated'));
   },
 
-  getCount() {
-    return this.getItems().length;
+  async clear(): Promise<void> {
+    if (Auth.isLoggedIn()) {
+      await apiFetch('/api/wishlist', { method: 'DELETE' });
+      this._serverItems = [];
+      this.updateUI();
+      window.dispatchEvent(new CustomEvent('dhwani:wishlist-updated'));
+      return;
+    }
+    this.saveLocal([]);
+    this.updateUI();
+    window.dispatchEvent(new CustomEvent('dhwani:wishlist-updated'));
   },
 
-  updateButton(button, isSaved) {
+  updateButton(button: HTMLElement, isSaved: boolean): void {
     button.classList.toggle('active', isSaved);
     button.setAttribute('aria-label', isSaved ? 'Remove from wishlist' : 'Add to wishlist');
     button.setAttribute('title', isSaved ? 'Remove from wishlist' : 'Add to wishlist');
@@ -219,8 +512,8 @@ const Wishlist = {
     if (heart) heart.setAttribute('fill', isSaved ? 'currentColor' : 'none');
   },
 
-  updateUI() {
-    const savedIds = new Set(this.getItems().map((item) => item.id));
+  updateUI(): void {
+    const savedIds = new Set(this.getItems().map((item) => Number(item.id)));
     document.querySelectorAll<HTMLElement>('.wishlist-btn[data-wishlist-id]').forEach((button) => {
       this.updateButton(button, savedIds.has(Number(button.dataset.wishlistId)));
     });
@@ -231,17 +524,205 @@ const Wishlist = {
   }
 };
 
+/* Catalog API helper */
+async function fetchCatalogProducts(params: {
+  category?: string;
+  search?: string;
+  featured?: boolean;
+  sort?: string;
+} = {}): Promise<any[]> {
+  const qs = new URLSearchParams();
+  if (params.category && params.category !== 'all') qs.set('category', params.category);
+  if (params.search) qs.set('search', params.search);
+  if (params.featured) qs.set('featured', 'true');
+  if (params.sort) qs.set('sort', params.sort);
+
+  try {
+    const data = await apiFetch(`/api/products${qs.toString() ? '?' + qs.toString() : ''}`);
+    return (data.products || []).map((p: any) => ({
+      ...p,
+      image: resolveImageUrl(p.image)
+    }));
+  } catch {
+    // Graceful fallback if opened without backend
+    let list = params.featured ? FEATURED_PRODUCTS : PRODUCTS;
+    if (params.category && params.category !== 'all') {
+      list = list.filter((p) => p.category === params.category);
+    }
+    if (params.search) {
+      const q = params.search.toLowerCase();
+      list = list.filter((p) => p.name.toLowerCase().includes(q));
+    }
+    return list;
+  }
+}
+
+/* Product Quick-View & Size Modal */
+function openProductModal(product: any): void {
+  let modal = document.getElementById('dhwani-product-modal');
+  if (modal) modal.remove();
+
+  const sizes: { size: string; stock: number }[] =
+    Array.isArray(product.sizes) && product.sizes.length > 0
+      ? product.sizes
+      : product.category === 'accessories'
+        ? [{ size: 'One Size', stock: 15 }]
+        : [
+            { size: 'S', stock: 8 },
+            { size: 'M', stock: 12 },
+            { size: 'L', stock: 10 },
+            { size: 'XL', stock: 6 }
+          ];
+
+  let selectedSize = (sizes.find((s) => s.stock > 0) || sizes[0]).size;
+
+  modal = document.createElement('div');
+  modal.id = 'dhwani-product-modal';
+  modal.className = 'product-modal-backdrop';
+  modal.innerHTML = `
+    <div class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
+      <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      <div class="product-modal-grid">
+        <div class="product-modal-image-wrap">
+          <img src="${resolveImageUrl(product.image)}" alt="${escapeHtml(product.name)}" class="product-modal-image">
+        </div>
+        <div class="product-modal-body">
+          <p class="eyebrow">${escapeHtml((product.category || 'Collection').toUpperCase())}</p>
+          <h2 id="modal-product-title">${escapeHtml(product.name)}</h2>
+          <p class="product-modal-price">${formatPrice(product.price)}</p>
+          <p class="product-modal-desc">${escapeHtml(product.description || 'Crafted with fine fabrics and timeless tailoring for effortless everyday style.')}</p>
+          <div class="size-selector-wrap">
+            <div class="size-selector-header">
+              <span>Select Size</span>
+              <span class="size-stock-label" id="modal-stock-label"></span>
+            </div>
+            <div class="size-options">
+              ${sizes
+                .map(
+                  (s) => `
+                  <button
+                    type="button"
+                    class="size-pill ${s.size === selectedSize ? 'active' : ''}"
+                    data-size="${escapeHtml(s.size)}"
+                    data-stock="${s.stock}"
+                    ${s.stock <= 0 ? 'disabled' : ''}
+                  >
+                    ${escapeHtml(s.size)}
+                  </button>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="product-modal-actions">
+            <button type="button" class="btn btn-primary modal-add-cart-btn">Add to Cart</button>
+            <button type="button" class="btn btn-outline modal-wishlist-btn">
+              ${Wishlist.has(product.id) ? 'Saved in Wishlist' : 'Add to Wishlist'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const stockLabel = modal.querySelector('#modal-stock-label');
+  const updateStockText = () => {
+    const chosen = sizes.find((s) => s.size === selectedSize);
+    if (stockLabel && chosen) {
+      stockLabel.textContent = chosen.stock > 0 ? `${chosen.stock} in stock` : 'Out of stock';
+    }
+  };
+  updateStockText();
+
+  const closeModal = () => modal?.remove();
+  modal.querySelector('.modal-close-btn')?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  modal.querySelectorAll<HTMLButtonElement>('.size-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedSize = btn.dataset.size || selectedSize;
+      modal?.querySelectorAll('.size-pill').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      updateStockText();
+    });
+  });
+
+  modal.querySelector('.modal-add-cart-btn')?.addEventListener('click', async () => {
+    await Cart.add(product, selectedSize, 1);
+    closeModal();
+  });
+
+  const wishBtn = modal.querySelector<HTMLButtonElement>('.modal-wishlist-btn');
+  wishBtn?.addEventListener('click', async () => {
+    await Wishlist.toggle(product);
+    wishBtn.textContent = Wishlist.has(product.id) ? 'Saved in Wishlist' : 'Add to Wishlist';
+  });
+}
+
+/* Search Overlay */
+function initSearchOverlay(): void {
+  const searchButtons = document.querySelectorAll<HTMLButtonElement>('.nav-actions button[aria-label="Search"]');
+  if (searchButtons.length === 0) return;
+
+  let overlay = document.getElementById('dhwani-search-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'dhwani-search-overlay';
+    overlay.className = 'search-overlay';
+    overlay.innerHTML = `
+      <form class="search-overlay-form container" id="dhwani-search-form">
+        <input
+          type="search"
+          id="dhwani-search-input"
+          class="search-overlay-input"
+          placeholder="Search blazers, dresses, tees, accessories..."
+          aria-label="Search products"
+          autocomplete="off"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        <button type="button" class="search-close-btn" id="dhwani-search-close" aria-label="Close search">&times;</button>
+      </form>
+    `;
+    document.body.appendChild(overlay);
+
+    const input = document.getElementById('dhwani-search-input') as HTMLInputElement;
+    document.getElementById('dhwani-search-close')?.addEventListener('click', () => {
+      overlay?.classList.remove('active');
+    });
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay?.classList.remove('active');
+    });
+    document.getElementById('dhwani-search-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      const target = pageUrl('pages/shop.html') + (q ? `?search=${encodeURIComponent(q)}` : '');
+      window.location.href = target;
+    });
+  }
+
+  searchButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      overlay?.classList.add('active');
+      setTimeout(() => {
+        (document.getElementById('dhwani-search-input') as HTMLInputElement | null)?.focus();
+      }, 60);
+    });
+  });
+}
+
 /* Navbar */
-function initNavbar() {
+function initNavbar(): void {
   const navbar = document.querySelector<HTMLElement>('.navbar');
   const menuBtn = document.getElementById('mobile-menu-btn');
   const navLinks = document.querySelector('.nav-links');
   const menuIcon = document.getElementById('menu-icon');
   const closeIcon = document.getElementById('close-icon');
 
-  function onScroll() {
+  function onScroll(): void {
     if (!navbar) return;
-    
     if (window.scrollY > 50) {
       navbar.classList.add('scrolled');
     } else {
@@ -270,7 +751,6 @@ function initNavbar() {
     });
   }
 
-  // Active link
   const current = window.location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll<HTMLElement>('.nav-links a[data-page]').forEach((link) => {
     if (link.dataset.page === current) {
@@ -278,20 +758,20 @@ function initNavbar() {
     }
   });
 
+  initSearchOverlay();
   Cart.updateBadge();
   Wishlist.updateUI();
 }
 
 /* Product card */
-function createProductCard(product) {
-  console.log("loaded");
-  
+function createProductCard(product: any): HTMLElement {
   const card = document.createElement('div');
   card.className = 'product-card';
 
+  const imgSrc = resolveImageUrl(product.image);
   card.innerHTML = `
     <div class="product-image-wrapper">
-      <img src="${product.image}" alt="${product.name}" class="product-image" loading="lazy">
+      <img src="${imgSrc}" alt="${escapeHtml(product.name)}" class="product-image" loading="lazy">
       <div class="product-actions">
         <button class="card-action-btn add-cart-btn" aria-label="Add to cart" title="Add to cart">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
@@ -302,15 +782,21 @@ function createProductCard(product) {
       </div>
     </div>
     <div class="product-info">
-      <h3 class="product-name">${product.name}</h3>
+      <h3 class="product-name">${escapeHtml(product.name)}</h3>
       <p class="product-price">${formatPrice(product.price)}</p>
     </div>
   `;
 
-const addCartBtn = card.querySelector<HTMLButtonElement>('.add-cart-btn');
+  const imageEl = card.querySelector('.product-image');
+  const titleEl = card.querySelector('.product-name');
+  imageEl?.addEventListener('click', () => openProductModal(product));
+  titleEl?.addEventListener('click', () => openProductModal(product));
+
+  const addCartBtn = card.querySelector<HTMLButtonElement>('.add-cart-btn');
   if (addCartBtn) {
-    addCartBtn.addEventListener('click', () => {
-      Cart.add(product);
+    addCartBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await Cart.add(product);
       addCartBtn.classList.add('added');
       addCartBtn.setAttribute('aria-label', 'Added to cart');
       setTimeout(() => {
@@ -323,36 +809,16 @@ const addCartBtn = card.querySelector<HTMLButtonElement>('.add-cart-btn');
   const wishlistBtn = card.querySelector<HTMLButtonElement>('.wishlist-btn');
   if (wishlistBtn) {
     Wishlist.updateButton(wishlistBtn, Wishlist.has(product.id));
-    wishlistBtn.addEventListener('click', () => Wishlist.toggle(product));
+    wishlistBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await Wishlist.toggle(product);
+    });
   }
 
   return card;
 }
 
-
-
-const initRun=()=>{
-
-  console.log("init run loaded");
-  
-try {
-
-  PRODUCTS.forEach((product) => {
-    createProductCard(product); // Preload product cards for wishlist buttons
-  })
-} catch (error) {
-  console.log(error);
-  
-}
-
-}
-
-initRun();
-
-
-/* Footer year */
-function initFooter() {
-  // Auth pages (login/signup) fill the viewport, so they have no footer.
+function initFooter(): void {
   if (document.querySelector('.auth-page')) {
     const footer = document.querySelector('.footer');
     if (footer) footer.remove();
@@ -363,14 +829,23 @@ function initFooter() {
   if (year) year.textContent = new Date().getFullYear().toString();
 }
 
+const dhwaniReady = (async () => {
+  const user = await Auth.ensureChecked();
+  if (user) {
+    await Promise.all([Cart.syncFromServer(), Wishlist.syncFromServer()]);
+  }
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initFooter();
+  dhwaniReady.then(() => {
+    Cart.updateBadge();
+    Wishlist.updateUI();
+  });
 
-  // Keep counts in sync when another tab changes storage.
   window.addEventListener('storage', (event) => {
     if (event.key === 'cartItems') Cart.updateBadge();
     if (event.key === 'wishlistItems') Wishlist.updateUI();
   });
 });
-

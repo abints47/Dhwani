@@ -1,17 +1,38 @@
 {
-  "dependencies": {
-    "typescript": "^7.0.2"
-  },
   "name": "dhwani",
   "version": "1.0.0",
-  "description": "A clean, responsive fashion e-commerce website for **Dhwani**, built with plain HTML, CSS, and JavaScript.",
-  "main": "index.js",
-  "devDependencies": {
-    "nodemon": "^3.1.14",
-    "tsc": "^2.0.4"
-  },
+  "description": "Full-stack fashion e-commerce website for Dhwani with authentication, MongoDB catalog/orders, and Razorpay Test Mode payments.",
+  "main": "dist-server/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build:client": "tsc -p tsconfig.json",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build": "npm run build:client && npm run build:server",
+    "dev": "tsx watch server/index.ts",
+    "seed": "tsx server/seed.ts",
+    "start": "node dist-server/index.js",
+    "test": "tsx server/tests/verify-api.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "razorpay": "^2.9.6",
+    "typescript": "^7.0.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^22.10.5",
+    "nodemon": "^3.1.14",
+    "tsx": "^4.19.2"
   },
   "repository": {
     "type": "git",

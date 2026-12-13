@@ -117,9 +117,15 @@
 
   <script src="./dist/common.js"></script>
   <script>
-    const featuredGrid = document.getElementById('featured-products');
-    FEATURED_PRODUCTS.forEach((product) => {
-      featuredGrid.appendChild(createProductCard(product));
+    document.addEventListener('DOMContentLoaded', async () => {
+      const featuredGrid = document.getElementById('featured-products');
+      if (!featuredGrid) return;
+      await dhwaniReady;
+      const featured = await fetchCatalogProducts({ featured: true });
+      featuredGrid.innerHTML = '';
+      featured.forEach((product) => {
+        featuredGrid.appendChild(createProductCard(product));
+      });
     });
   </script>
 </body>
