@@ -3,75 +3,197 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dhwani - Redefine Your Style</title>
+  <title>DHWANI — Quiet Luxury &amp; Contemporary Apparel</title>
   <link rel="icon" type="image/png" href="assets/images/logo.png">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <nav class="navbar">
-    <div class="container navbar-container">
-      <a href="index.html" class="logo">
-        <img src="assets/images/logo.png" alt="DHWANI" class="navbar-logo-image">
-      </a>
+  <header class="site-header">
+    <div class="announcement-bar">
+      Complimentary shipping on orders above &#8377;1,999 &middot; Autumn / Winter Collection
+    </div>
+    <nav class="navbar" aria-label="Primary Navigation">
+      <div class="container navbar-container">
+        <a href="index.html" class="logo" aria-label="DHWANI Home">
+          <img src="assets/images/logo.png" alt="DHWANI Logo" class="navbar-logo-image">
+          <div class="brand-text-group">
+            <span class="wordmark">DHWANI</span>
+            <span class="wordmark-sub">The Creative Space</span>
+          </div>
+        </a>
 
-      <div class="nav-links">
-        <a href="index.html" data-page="index.html">Home</a>
-        <a href="pages/shop.html" data-page="shop.html">Shop</a>
-        <a href="pages/about.html" data-page="about.html">About</a>
-        <div class="mobile-actions">
-          <a href="pages/login.html">Login</a>
+        <div class="nav-links">
+          <a href="pages/shop.html" data-page="shop.html">Shop</a>
+          <a href="pages/shop.html?cat=men" data-page="shop.html" data-cat="men">Men</a>
+          <a href="pages/shop.html?cat=women" data-page="shop.html" data-cat="women">Women</a>
+          <a href="#featured-collection">Collections</a>
+          <a href="pages/about.html" data-page="about.html">About</a>
+          <div class="mobile-actions">
+            <a href="pages/login.html">Login</a>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="icon-btn" aria-label="Search" title="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+          <a href="pages/login.html" aria-label="Login" class="icon-btn desktop-only" title="Account">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </a>
+          <a href="pages/wishlist.html" aria-label="Wishlist" class="icon-btn" title="Wishlist">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span class="badge" id="wishlist-badge">0</span>
+          </a>
+          <a href="pages/cart.html" aria-label="Cart" class="icon-btn" title="Shopping Bag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span class="badge" id="cart-badge">0</span>
+          </a>
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false">
+            <svg id="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            <svg id="close-icon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
         </div>
       </div>
-
-      <div class="nav-actions">
-        <button class="icon-btn" aria-label="Search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </button>
-        <a href="pages/cart.html" aria-label="Cart" class="icon-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-          <span class="badge" id="cart-badge">0</span>
-        </a>
-        <a href="pages/wishlist.html" aria-label="Wishlist" class="icon-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-          <span class="badge" id="wishlist-badge">0</span>
-        </a>
-        <a href="pages/login.html" aria-label="Login" class="icon-btn desktop-only">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        </a>
-        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false">
-          <svg id="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-          <svg id="close-icon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-overlay"></div>
-      <div class="container hero-content hero-content-center">
-        <p class="eyebrow fade-in">Dhwani &middot; Premium Fashion</p>
-        <h1 class="hero-title fade-in">Make Your Style <br><span class="text-gradient">Unforgettable</span></h1>
-        <p class="hero-subtitle fade-in">Bold looks. Timeless comfort. Made to be yours.</p>
-        <div class="hero-actions fade-in">
-          <a href="pages/shop.html" class="btn btn-primary">Explore Collection</a>
-          <a href="pages/about.html" class="btn btn-outline hero-outline-btn">Our Story</a>
+    <!-- Hero Section -->
+    <section class="hero" aria-label="Seasonal Campaign">
+      <div class="hero-media">
+        <img
+          src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop"
+          alt="DHWANI minimalist tailoring and editorial wardrobe"
+        >
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="container hero-content">
+        <p class="eyebrow fade-in">Autumn / Winter Edit</p>
+        <h1 class="hero-title fade-in" style="animation-delay: 0.08s;">EVERYDAY,<br>REDEFINED.</h1>
+        <p class="hero-subtitle fade-in" style="animation-delay: 0.16s;">Discover a quieter kind of style.</p>
+        <div class="hero-actions fade-in" style="animation-delay: 0.24s;">
+          <a href="pages/shop.html" class="btn btn-hero">Shop Collection</a>
+          <a href="pages/about.html" class="btn btn-hero-outline">Our Story</a>
         </div>
       </div>
     </section>
 
-    <section class="section-padding container">
-      <div class="section-header">
-        <h2 class="section-title">New Arrivals</h2>
-        <p class="section-subtitle">Discover the latest trends from our collection</p>
+    <!-- New Arrivals -->
+    <section class="section-padding container" aria-labelledby="new-arrivals-heading">
+      <div class="section-header-split">
+        <div>
+          <span class="eyebrow">Curated Edit</span>
+          <h2 class="section-title" id="new-arrivals-heading">New Arrivals</h2>
+        </div>
+        <a href="pages/shop.html" class="text-link">View All Pieces</a>
       </div>
-      <div class="products-grid" id="featured-products"></div>
+      <div class="products-grid" id="featured-products">
+        <p class="loading-state">Loading new arrivals...</p>
+      </div>
     </section>
 
-    <section class="banner-section">
-      <div class="banner-content">
-        <h2>Elevate Your Style</h2>
-        <p>Join the movement of conscious fashion.</p>
+    <!-- Shop by Category -->
+    <section class="section-padding container" style="padding-top: 1rem;" aria-labelledby="category-heading">
+      <div class="section-header-split">
+        <div>
+          <span class="eyebrow">Wardrobe</span>
+          <h2 class="section-title" id="category-heading">Shop by Category</h2>
+        </div>
+        <a href="pages/shop.html" class="text-link">Browse Full Catalog</a>
+      </div>
+      <div class="categories-grid">
+        <a href="pages/shop.html?cat=women" class="category-card">
+          <div class="category-media">
+            <img src="assets/images/products/7.jpg" alt="Women's Collection" loading="lazy">
+          </div>
+          <div class="category-meta">
+            <h3>Women</h3>
+            <span>Explore &rarr;</span>
+          </div>
+        </a>
+        <a href="pages/shop.html?cat=men" class="category-card">
+          <div class="category-media">
+            <img src="assets/images/products/1.jpg" alt="Men's Collection" loading="lazy">
+          </div>
+          <div class="category-meta">
+            <h3>Men</h3>
+            <span>Explore &rarr;</span>
+          </div>
+        </a>
+        <a href="pages/shop.html?cat=accessories" class="category-card">
+          <div class="category-media">
+            <img src="assets/images/products/6.jpg" alt="Accessories Collection" loading="lazy">
+          </div>
+          <div class="category-meta">
+            <h3>Accessories</h3>
+            <span>Explore &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Brand Story -->
+    <section class="section-padding section-secondary" aria-labelledby="brand-story-heading">
+      <div class="container story-split">
+        <div class="story-image-frame">
+          <img
+            src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=1887&auto=format&fit=crop"
+            alt="DHWANI atelier craftsmanship"
+            loading="lazy"
+          >
+        </div>
+        <div class="story-copy">
+          <span class="eyebrow">Brand Philosophy</span>
+          <h2 id="brand-story-heading">LESS, BUT BETTER.</h2>
+          <p>Dhwani is shaped by quiet restraint. Every silhouette begins with considered proportions, tactile natural fabrics, and neutral tones designed to outlast seasonal noise.</p>
+          <p>Created for calm mornings and unhurried evenings, our garments move effortlessly between occasions—balancing tailored structure with everyday ease.</p>
+          <a href="pages/about.html" class="btn btn-outline">Discover Our Story</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Collection -->
+    <section class="section-padding container" id="featured-collection" aria-labelledby="featured-collection-heading">
+      <div class="section-header-split">
+        <div>
+          <span class="eyebrow">Signature Edit</span>
+          <h2 class="section-title" id="featured-collection-heading">Featured Collection</h2>
+        </div>
+        <a href="pages/shop.html" class="text-link">Shop Signature Pieces</a>
+      </div>
+      <div class="products-grid three-col" id="featured-collection-grid">
+        <p class="loading-state">Loading featured collection...</p>
+      </div>
+    </section>
+
+    <!-- Lifestyle Photography Section -->
+    <section class="lifestyle-section" aria-label="Editorial Lookbook">
+      <img
+        src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=2070&auto=format&fit=crop"
+        alt="DHWANI seasonal lookbook photography"
+        class="lifestyle-bg"
+        loading="lazy"
+      >
+      <div class="lifestyle-overlay"></div>
+      <div class="lifestyle-content">
+        <span class="eyebrow">Seasonal Lookbook</span>
+        <h2>Crafted for Quiet Confidence</h2>
+        <p>Thoughtful tailoring, breathable textures, and an understated palette meant to be worn on repeat.</p>
+        <a href="pages/shop.html" class="btn btn-hero">Explore the Edit</a>
+      </div>
+    </section>
+
+    <!-- Best Sellers -->
+    <section class="section-padding container" aria-labelledby="bestsellers-heading">
+      <div class="section-header-split">
+        <div>
+          <span class="eyebrow">Most Loved</span>
+          <h2 class="section-title" id="bestsellers-heading">Best Sellers</h2>
+        </div>
+        <a href="pages/shop.html" class="text-link">View Full Collection</a>
+      </div>
+      <div class="products-grid" id="bestseller-products">
+        <p class="loading-state">Loading best sellers...</p>
       </div>
     </section>
   </main>
@@ -79,38 +201,50 @@
   <footer class="footer">
     <div class="container footer-container">
       <div class="footer-col">
-        <a href="index.html" class="footer-logo-link">
-          <img src="assets/images/logo.png" alt="DHWANI" class="footer-logo-image">
+        <a href="index.html" class="footer-logo-link" aria-label="DHWANI">
+          <img src="assets/images/logo.png" alt="DHWANI Logo" class="footer-logo-image">
+          <div class="brand-text-group">
+            <span class="footer-wordmark">DHWANI</span>
+            <span class="wordmark-sub">The Creative Space</span>
+          </div>
         </a>
-        <p class="footer-desc">Redefining modern fashion with elegance and style. Quality fabrics for the contemporary soul.</p>
+        <p class="footer-desc">An independent contemporary fashion label defined by calm silhouettes, enduring textiles, and quiet craftsmanship.</p>
         <div class="social-links">
-          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
-          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
-          <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
-          <a href="https://www.youtube.com/@dhwanithecreativespace6020" target="_blank" rel="noopener noreferrer" aria-label="Youtube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
+          <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+          <a href="https://www.youtube.com/@dhwanithecreativespace6020" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg></a>
         </div>
       </div>
       <div class="footer-col">
         <h4>Shop</h4>
         <ul>
-          <li><a href="pages/shop.html">New Arrivals</a></li>
+          <li><a href="pages/shop.html">All Pieces</a></li>
           <li><a href="pages/shop.html?cat=men">Men</a></li>
           <li><a href="pages/shop.html?cat=women">Women</a></li>
           <li><a href="pages/shop.html?cat=accessories">Accessories</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Support</h4>
+        <h4>Client Care</h4>
         <ul>
-          <li><a href="#">Contact Us</a></li>
-          <li><a href="#">FAQs</a></li>
-          <li><a href="#">Shipping &amp; Returns</a></li>
-          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="pages/orders.html">My Orders</a></li>
+          <li><a href="pages/cart.html">Shopping Bag</a></li>
+          <li><a href="pages/wishlist.html">Wishlist</a></li>
+          <li><a href="pages/login.html">Account</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Atelier</h4>
+        <ul>
+          <li><a href="pages/about.html">Our Story</a></li>
+          <li><a href="#featured-collection">Featured Edit</a></li>
+          <li><a href="pages/shop.html">New Arrivals</a></li>
         </ul>
       </div>
     </div>
-    <div class="footer-bottom">
-      <p>&copy; <span id="footer-year"></span> Dhwani. All rights reserved.</p>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="footer-year"></span> DHWANI. All rights reserved.</p>
       <p class="footer-credit">Promoted by <a href="https://www.youtube.com/@dhwanithecreativespace6020" target="_blank" rel="noopener noreferrer" class="credit-link">Dhwani The Creative Space</a></p>
     </div>
   </footer>
@@ -119,13 +253,39 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const featuredGrid = document.getElementById('featured-products');
-      if (!featuredGrid) return;
+      const collectionGrid = document.getElementById('featured-collection-grid');
+      const bestsellerGrid = document.getElementById('bestseller-products');
+
       await dhwaniReady;
-      const featured = await fetchCatalogProducts({ featured: true });
-      featuredGrid.innerHTML = '';
-      featured.forEach((product) => {
-        featuredGrid.appendChild(createProductCard(product));
-      });
+
+      const [featured, allProducts] = await Promise.all([
+        fetchCatalogProducts({ featured: true }),
+        fetchCatalogProducts({ sort: 'price_desc' })
+      ]);
+
+      if (featuredGrid) {
+        featuredGrid.innerHTML = '';
+        featured.slice(0, 4).forEach((product) => {
+          featuredGrid.appendChild(createProductCard(product));
+        });
+      }
+
+      if (collectionGrid) {
+        collectionGrid.innerHTML = '';
+        const signature = allProducts.slice(0, 3);
+        signature.forEach((product) => {
+          collectionGrid.appendChild(createProductCard(product));
+        });
+      }
+
+      if (bestsellerGrid) {
+        bestsellerGrid.innerHTML = '';
+        const featuredIds = new Set(featured.map((p) => p.id));
+        const bestSellers = allProducts.filter((p) => !featuredIds.has(p.id)).slice(0, 4);
+        bestSellers.forEach((product) => {
+          bestsellerGrid.appendChild(createProductCard(product));
+        });
+      }
     });
   </script>
 </body>

@@ -510,6 +510,21 @@ async function fetchCatalogProducts(params = {}) {
         return list;
     }
 }
+async function fetchProductById(id) {
+    try {
+        const data = await apiFetch(`/api/products/${encodeURIComponent(String(id))}`);
+        if (!data?.product)
+            return null;
+        return {
+            ...data.product,
+            image: resolveImageUrl(data.product.image)
+        };
+    }
+    catch {
+        const match = PRODUCTS.find((p) => String(p.id) === String(id) || String(p._id) === String(id));
+        return match ? { ...match, image: resolveImageUrl(match.image) } : null;
+    }
+}
 /* Product Quick-View & Size Modal */
 function openProductModal(product) {
     let modal = document.getElementById('dhwani-product-modal');
@@ -526,6 +541,7 @@ function openProductModal(product) {
                 { size: 'XL', stock: 6 }
             ];
     let selectedSize = (sizes.find((s) => s.stock > 0) || sizes[0]).size;
+    const detailHref = pageUrl(`pages/product.html?id=${encodeURIComponent(String(product.id))}`);
     modal = document.createElement('div');
     modal.id = 'dhwani-product-modal';
     modal.className = 'product-modal-backdrop';
@@ -562,11 +578,12 @@ function openProductModal(product) {
             </div>
           </div>
           <div class="product-modal-actions">
-            <button type="button" class="btn btn-primary modal-add-cart-btn">Add to Cart</button>
+            <button type="button" class="btn btn-primary modal-add-cart-btn">Add to Bag</button>
             <button type="button" class="btn btn-outline modal-wishlist-btn">
-              ${Wishlist.has(product.id) ? 'Saved in Wishlist' : 'Add to Wishlist'}
+              ${Wishlist.has(product.id) ? 'Saved' : 'Save'}
             </button>
           </div>
+          <a href="${detailHref}" class="modal-full-link">View Full Product Details</a>
         </div>
       </div>
     </div>
@@ -601,7 +618,7 @@ function openProductModal(product) {
     const wishBtn = modal.querySelector('.modal-wishlist-btn');
     wishBtn?.addEventListener('click', async () => {
         await Wishlist.toggle(product);
-        wishBtn.textContent = Wishlist.has(product.id) ? 'Saved in Wishlist' : 'Add to Wishlist';
+        wishBtn.textContent = Wishlist.has(product.id) ? 'Saved' : 'Save';
     });
 }
 /* Search Overlay */
@@ -620,7 +637,7 @@ function initSearchOverlay() {
           type="search"
           id="dhwani-search-input"
           class="search-overlay-input"
-          placeholder="Search blazers, dresses, tees, accessories..."
+          placeholder="Search tailored blazers, dresses, tees, leather..."
           aria-label="Search products"
           autocomplete="off"
         >
@@ -652,6 +669,12 @@ function initSearchOverlay() {
             }, 60);
         });
     });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            overlay?.classList.remove('active');
+            document.getElementById('dhwani-product-modal')?.remove();
+        }
+    });
 }
 /* Navbar */
 function initNavbar() {
@@ -663,7 +686,7 @@ function initNavbar() {
     function onScroll() {
         if (!navbar)
             return;
-        if (window.scrollY > 50) {
+        if (window.scrollY > 24) {
             navbar.classList.add('scrolled');
         }
         else {
@@ -673,6 +696,14 @@ function initNavbar() {
     window.addEventListener('scroll', onScroll);
     onScroll();
     if (menuBtn && navLinks) {
+        const closeMenu = () => {
+            navLinks.classList.remove('active');
+            menuBtn.setAttribute('aria-expanded', 'false');
+            if (menuIcon)
+                menuIcon.style.display = 'block';
+            if (closeIcon)
+                closeIcon.style.display = 'none';
+        };
         menuBtn.addEventListener('click', () => {
             const isOpen = navLinks.classList.toggle('active');
             menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -682,19 +713,23 @@ function initNavbar() {
                 closeIcon.style.display = isOpen ? 'block' : 'none';
         });
         navLinks.querySelectorAll('a').forEach((link) => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('active');
-                menuBtn.setAttribute('aria-expanded', 'false');
-                if (menuIcon)
-                    menuIcon.style.display = 'block';
-                if (closeIcon)
-                    closeIcon.style.display = 'none';
-            });
+            link.addEventListener('click', closeMenu);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+                closeMenu();
+            }
         });
     }
     const current = window.location.pathname.split('/').pop() || 'index.html';
+    const currentCat = new URLSearchParams(window.location.search).get('cat');
     document.querySelectorAll('.nav-links a[data-page]').forEach((link) => {
-        if (link.dataset.page === current) {
+        const linkCat = link.dataset.cat;
+        if (current === 'shop.html' && currentCat && linkCat) {
+            if (linkCat === currentCat)
+                link.classList.add('active');
+        }
+        else if (link.dataset.page === current && !linkCat && (!currentCat || current !== 'shop.html')) {
             link.classList.add('active');
         }
     });
@@ -704,40 +739,50 @@ function initNavbar() {
 }
 /* Product card */
 function createProductCard(product) {
-    const card = document.createElement('div');
+    const card = document.createElement('article');
     card.className = 'product-card';
     const imgSrc = resolveImageUrl(product.image);
+    const detailHref = pageUrl(`pages/product.html?id=${encodeURIComponent(String(product.id))}`);
+    const categoryLabel = product.category ? String(product.category) : 'Collection';
     card.innerHTML = `
     <div class="product-image-wrapper">
-      <img src="${imgSrc}" alt="${escapeHtml(product.name)}" class="product-image" loading="lazy">
+      <a href="${detailHref}" class="product-image-link" aria-label="${escapeHtml(product.name)}">
+        <img src="${imgSrc}" alt="${escapeHtml(product.name)}" class="product-image" loading="lazy">
+      </a>
       <div class="product-actions">
-        <button class="card-action-btn add-cart-btn" aria-label="Add to cart" title="Add to cart">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        <button type="button" class="card-action-btn quick-view-btn" aria-label="Quick view" title="Quick view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
         </button>
-        <button class="card-action-btn wishlist-btn" data-wishlist-id="${product.id}" aria-label="Add to wishlist" aria-pressed="false" title="Add to wishlist">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <button type="button" class="card-action-btn add-cart-btn" aria-label="Add to bag" title="Add to bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        </button>
+        <button type="button" class="card-action-btn wishlist-btn" data-wishlist-id="${product.id}" aria-label="Add to wishlist" aria-pressed="false" title="Add to wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
         </button>
       </div>
     </div>
     <div class="product-info">
-      <h3 class="product-name">${escapeHtml(product.name)}</h3>
+      <span class="product-category-tag">${escapeHtml(categoryLabel)}</span>
+      <h3 class="product-name"><a href="${detailHref}">${escapeHtml(product.name)}</a></h3>
       <p class="product-price">${formatPrice(product.price)}</p>
     </div>
   `;
-    const imageEl = card.querySelector('.product-image');
-    const titleEl = card.querySelector('.product-name');
-    imageEl?.addEventListener('click', () => openProductModal(product));
-    titleEl?.addEventListener('click', () => openProductModal(product));
+    card.querySelector('.quick-view-btn')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openProductModal(product);
+    });
     const addCartBtn = card.querySelector('.add-cart-btn');
     if (addCartBtn) {
         addCartBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
             e.stopPropagation();
             await Cart.add(product);
             addCartBtn.classList.add('added');
-            addCartBtn.setAttribute('aria-label', 'Added to cart');
+            addCartBtn.setAttribute('aria-label', 'Added to bag');
             setTimeout(() => {
                 addCartBtn.classList.remove('added');
-                addCartBtn.setAttribute('aria-label', 'Add to cart');
+                addCartBtn.setAttribute('aria-label', 'Add to bag');
             }, 1000);
         });
     }
@@ -745,6 +790,7 @@ function createProductCard(product) {
     if (wishlistBtn) {
         Wishlist.updateButton(wishlistBtn, Wishlist.has(product.id));
         wishlistBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
             e.stopPropagation();
             await Wishlist.toggle(product);
         });

@@ -83,8 +83,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             `)
                 .join('')}
           </div>
-          <div class="order-shipping-footer">
+          <div class="order-shipping-footer" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
             <span>Ship to: ${escapeHtml(order.shippingAddress.fullName)}, ${escapeHtml(order.shippingAddress.line1)}, ${escapeHtml(order.shippingAddress.city)}, ${escapeHtml(order.shippingAddress.state)} - ${escapeHtml(order.shippingAddress.postalCode)}</span>
+            <span>Subtotal: ${formatPrice(order.subtotal ?? order.totalAmount)} &middot; Shipping: ${order.shippingFee === 0 ? 'Free' : formatPrice(order.shippingFee ?? 0)}</span>
           </div>
         </article>
       `;

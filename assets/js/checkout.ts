@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           description: `Order ${orderPayload.orderNumber} (Test Mode)`,
           order_id: orderPayload.razorpayOrderId,
           prefill: orderPayload.prefill,
-          theme: { color: '#d4af37' },
+          theme: { color: '#242424' },
           handler: async (response: any) => {
             try {
               if (payBtn) payBtn.textContent = 'Verifying payment...';

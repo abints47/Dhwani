@@ -26,6 +26,7 @@ function renderWishlist(): void {
   root.innerHTML = `
     <div class="wishlist-header">
       <div>
+        <span class="eyebrow">Saved Pieces</span>
         <h1>My Wishlist</h1>
         <p>${items.length} ${items.length === 1 ? 'item' : 'items'} saved</p>
       </div>

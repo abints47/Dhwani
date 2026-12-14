@@ -9,10 +9,10 @@ function renderCart() {
     if (items.length === 0) {
         root.innerHTML = `
       <div class="empty-cart">
-        <h2>Your cart is empty</h2>
-        <p>Looks like you haven't added anything to your cart yet.</p>
+        <h2>Your shopping bag is empty</h2>
+        <p>Looks like you haven't added anything to your bag yet.</p>
         <br>
-        <a href="shop.html" class="shop-now-btn">Start Shopping</a>
+        <a href="shop.html" class="shop-now-btn">Explore Collection</a>
       </div>
     `;
         return;
@@ -23,16 +23,19 @@ function renderCart() {
     const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
     root.innerHTML = `
     <div class="cart-header">
-      <h1>Shopping Cart (${itemCount} ${itemCount === 1 ? 'item' : 'items'})</h1>
+      <span class="eyebrow">Your Selection</span>
+      <h1>Shopping Bag (${itemCount} ${itemCount === 1 ? 'item' : 'items'})</h1>
     </div>
     <div class="cart-content">
       <div class="cart-items">
         ${items
         .map((item) => `
           <div class="cart-item" data-id="${item.id}" data-size="${escapeHtml(item.size || 'M')}">
-            <img src="${item.image}" alt="${escapeHtml(item.name)}" class="cart-item-image">
+            <a href="product.html?id=${encodeURIComponent(String(item.id))}">
+              <img src="${item.image}" alt="${escapeHtml(item.name)}" class="cart-item-image">
+            </a>
             <div class="item-details">
-              <h3>${escapeHtml(item.name)}</h3>
+              <h3><a href="product.html?id=${encodeURIComponent(String(item.id))}">${escapeHtml(item.name)}</a></h3>
               <p class="item-size-tag">Size: ${escapeHtml(item.size || 'M')}</p>
               <p class="item-price">${formatPrice(item.price)}</p>
             </div>
